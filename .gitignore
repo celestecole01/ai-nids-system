@@ -1,0 +1,21 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+frontend/dist/
+*.db
+nids_dev.db
+
+# Trained artefacts and generated data (regenerate with the scripts)
+data/models/*
+!data/models/.gitkeep
+data/raw_pcaps/*
+!data/raw_pcaps/.gitkeep
+data/datasets/*
+!data/datasets/.gitkeep
+data/benchmark_latency.*
