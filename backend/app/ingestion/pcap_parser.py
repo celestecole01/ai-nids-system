@@ -259,19 +259,23 @@ def parse_pcap(path: str | Path, max_packets: int = 500_000) -> ParsedCapture:
     """Parse a .pcap / .pcapng file from disk (Scapy detects the format)."""
     reader = None
     try:
-        reader = PcapReader(str(path))
-        return parse_packets(reader, max_packets=max_packets)
+        # Explicitly manage the file handle to avoid Windows file-lock issues.
+        with Path(path).open("rb") as capture_file:
+            try:
+                reader = PcapReader(capture_file)
+                return parse_packets(reader, max_packets=max_packets)
+            finally:
+                if reader is not None:
+                    try:
+                        reader.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
     except PcapParseError:
         raise
-    except Exception as exc:  # noqa: BLE001 - Scapy raises many types for malformed input
+    except Exception as exc:  # noqa: BLE001
         logger.warning("PCAP parse failure: %s", exc)
         raise PcapParseError(f"Malformed or unreadable capture: {exc}") from exc
-    finally:
-        if reader is not None:
-            try:
-                reader.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 def flows_to_matrix(flows: list[dict[str, Any]]) -> np.ndarray:
